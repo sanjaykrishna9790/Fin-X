@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Analysis - AI Stock Analysis</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <h1>📈 AI Stock Analysis</h1>
+            <div class="user-info">
+                <span class="username">Welcome, <strong id="displayUsername"></strong></span>
+                <div class="nav-links">
+                    <a href="history.html" class="nav-link">History</a>
+                    <a href="#" class="nav-link" id="logoutLink">Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Analysis Input Card -->
+        <div class="card analysis-card">
+            <div class="analysis-header">
+                <h2 class="card-title">Analyze a Stock</h2>
+                <p class="card-subtitle">Enter a stock symbol to get AI-powered insights and predictions</p>
+            </div>
+
+            <form id="analysisForm" class="analysis-form-enhanced">
+                <div class="search-box">
+                    <div class="input-with-icon">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="stockSymbol" class="search-input"
+                            placeholder="Type symbol (e.g. TCS.NS, AAPL)" required autocomplete="off">
+                    </div>
+                    <button type="submit" class="btn btn-primary search-btn" id="analyzeBtn">
+                        Analyze Now
+                    </button>
+                </div>
+
+                <div class="quick-examples">
+                    <span class="example-label">Try:</span>
+                    <button type="button" class="example-tag" onclick="setSymbol('RELIANCE.NS')">RELIANCE.NS</button>
+                    <button type="button" class="example-tag" onclick="setSymbol('TCS.NS')">TCS.NS</button>
+                    <button type="button" class="example-tag" onclick="setSymbol('AAPL')">AAPL</button>
+                    <button type="button" class="example-tag" onclick="setSymbol('TSLA')">TSLA</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="card hidden">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Fetching stock data and running AI analysis...</p>
+                <p style="font-size: 0.9rem; color: var(--text-secondary);">This may take a few seconds</p>
+            </div>
+        </div>
+
+        <!-- Error Alert -->
+        <div id="errorAlert" class="alert alert-error hidden"></div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="hidden">
+            <!-- Stock Info -->
+            <div class="card">
+                <h2 class="card-title" id="stockTitle"></h2>
+
+                <!-- Price Chart -->
+                <div class="chart-container">
+                    <canvas id="priceChart"></canvas>
+                </div>
+            </div>
+
+            <!-- AI Insight Panel -->
+            <div class="card">
+                <div class="insight-panel">
+                    <div class="insight-header">
+                        <h3 class="insight-title">🤖 AI-Powered Insight</h3>
+                        <span class="signal-badge" id="signalBadge"></span>
+                    </div>
+
+                    <div class="price-info">
+                        <div class="price-item">
+                            <div class="price-label">Current Price</div>
+                            <div class="price-value" id="currentPrice">-</div>
+                        </div>
+                        <div class="price-item">
+                            <div class="price-label">Target Price (Exit)</div>
+                            <div class="price-value" id="targetPrice">-</div>
+                            <div class="field-hint">Sell here for profit</div>
+                        </div>
+                        <div class="price-item">
+                            <div class="price-label">Stop Loss</div>
+                            <div class="price-value" id="stopLoss">-</div>
+                            <div class="field-hint">Sell here to limit loss</div>
+                        </div>
+                        <div class="price-item">
+                            <div class="price-label">Confidence</div>
+                            <div class="price-value" id="confidence">-</div>
+                        </div>
+                        <div class="price-item">
+                            <div class="price-label">Predicted Price</div>
+                            <div class="price-value" id="predictedPrice">-</div>
+                            <div class="price-change" id="priceChange"></div>
+                        </div>
+                        <div class="price-item">
+                            <div class="price-label">Risk Level</div>
+                            <div class="price-value" id="riskLevel">-</div>
+                        </div>
+                    </div>
+
+                    <div class="signal-explanation" id="explanation">
+                        Loading...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Educational Note -->
+            <div class="disclaimer">
+                <strong>📚 How it works:</strong>
+                Our AI uses historical price data from the last year to identify patterns.
+                It applies a Linear Regression model to predict tomorrow's closing price.
+                The Buy/Sell/Hold signal is based on the predicted price movement.
+                Remember: This is educational only – real markets are influenced by many factors
+                beyond historical prices!
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

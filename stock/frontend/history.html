@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis History - AI Stock Analysis</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <h1>📈 AI Stock Analysis</h1>
+            <div class="user-info">
+                <span class="username">Welcome, <strong id="displayUsername"></strong></span>
+                <div class="nav-links">
+                    <a href="analyze.html" class="nav-link">Analyze</a>
+                    <a href="#" class="nav-link" id="logoutLink">Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h2 class="card-title">📊 Analysis History</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                View your past stock analyses. Click on any row to re-analyze that stock.
+            </p>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="loading">
+                <div class="spinner"></div>
+                <p>Loading history...</p>
+            </div>
+
+            <!-- Error Message -->
+            <div id="errorMessage" class="alert alert-error hidden"></div>
+
+            <!-- No History Message -->
+            <div id="noHistoryMessage" class="hidden"
+                style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+                <p style="font-size: 1.1rem; margin-bottom: 0.5rem;">No analysis history yet</p>
+                <p>Start by analyzing your first stock!</p>
+                <a href="analyze.html" class="btn btn-primary"
+                    style="margin-top: 1rem; display: inline-block; width: auto;">
+                    Analyze Stocks
+                </a>
+            </div>
+
+            <!-- History Table -->
+            <div id="historyTableContainer" class="hidden">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Stock Symbol</th>
+                            <th>Company</th>
+                            <th>Date & Time</th>
+                            <th>Current Price</th>
+                            <th>Target Price</th>
+                            <th>Stop Loss</th>
+                            <th>Risk</th>
+                            <th>Signal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                        <!-- Rows will be inserted here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication
+        const username = localStorage.getItem('username');
+        if (!username) {
+            window.location.href = 'index.html';
+        }
+        document.getElementById('displayUsername').textContent = username;
+
+        // Logout handler
+        document.getElementById('logoutLink').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.clear();
+            window.location.href = 'index.html';
+        });
+
+        // Load history on page load
+        window.addEventListener('DOMContentLoaded', loadHistory);
+
+        async function loadHistory() {
+            const loadingState = document.getElementById('loadingState');
+            const errorMessage = document.getElementById('errorMessage');
+            const noHistoryMessage = document.getElementById('noHistoryMessage');
+            const tableContainer = document.getElementById('historyTableContainer');
+            const tableBody = document.getElementById('historyTableBody');
+
+            try {
+                const response = await fetch('http://localhost:5000/api/history');
+                const result = await response.json();
+
+                loadingState.classList.add('hidden');
+
+                if (!result.success) {
+                    throw new Error(result.message);
+                }
+
+                const history = result.data;
+
+                if (history.length === 0) {
+                    noHistoryMessage.classList.remove('hidden');
+                    return;
+                }
+
+                // Display history table
+                tableContainer.classList.remove('hidden');
+                tableBody.innerHTML = '';
+
+                history.forEach(item => {
+                    const row = document.createElement('tr');
+                    row.onclick = () => {
+                        // Navigate to analyze page with the symbol
+                        window.location.href = `analyze.html?symbol=${encodeURIComponent(item.symbol)}`;
+                    };
+
+                    const changePercent = item.percent_change > 0 ? '+' + item.percent_change : item.percent_change;
+                    const changeClass = item.percent_change >= 0 ? 'positive' : 'negative';
+
+                    row.innerHTML = `
+                        <td><strong>${item.symbol}</strong></td>
+                        <td>${item.company_name}</td>
+                        <td style="font-size: 0.9rem; color: var(--text-secondary);">${formatDateTime(item.analyzed_at)}</td>
+                        <td>₹${item.current_price}</td>
+                        <td class="positive">₹${item.target_price || '-'}</td>
+                        <td class="negative">₹${item.stop_loss || '-'}</td>
+                        <td style="font-weight: 500;">${item.risk_level || '-'}</td>
+                        <td class="signal-cell signal-${item.signal}">${item.signal}</td>
+                    `;
+
+                    tableBody.appendChild(row);
+                });
+
+            } catch (error) {
+                console.error('Error loading history:', error);
+                loadingState.classList.add('hidden');
+                errorMessage.textContent = error.message || 'Failed to load history';
+                errorMessage.classList.remove('hidden');
+            }
+        }
+
+        function formatDateTime(dateTimeStr) {
+            const date = new Date(dateTimeStr);
+            const options = {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            return date.toLocaleDateString('en-IN', options);
+        }
+    </script>
+</body>
+
+</html>

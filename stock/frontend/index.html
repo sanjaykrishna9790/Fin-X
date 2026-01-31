@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Stock Analysis - Login</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <h1 class="login-title">📈 AI Stock Analysis</h1>
+            <p class="login-subtitle">Educational Stock Market Insights with AI</p>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username" class="form-label">Enter Your Name</label>
+                    <input type="text" id="username" class="form-input" placeholder="e.g., Student Name" required
+                        autofocus>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Start Analyzing Stocks
+                </button>
+            </form>
+
+            <div class="disclaimer" style="margin-top: 2rem;">
+                <strong>⚠️ Educational Purpose Only</strong>
+                This application is for learning purposes. It does not provide financial advice.
+                All predictions are based on simple machine learning models and should not be used
+                for real investment decisions.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Handle login form submission
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value.trim();
+
+            if (!username) {
+                alert('Please enter your name');
+                return;
+            }
+
+            try {
+                // Send login request to backend
+                const response = await fetch('http://localhost:5000/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Store username in localStorage
+                    localStorage.setItem('username', username);
+                    localStorage.setItem('loggedIn', 'true');
+
+                    // Redirect to analysis page
+                    window.location.href = 'analyze.html';
+                } else {
+                    alert(data.message || 'Login failed');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                alert('Could not connect to server. Please make sure the backend is running on http://localhost:5000');
+            }
+        });
+
+        // Check if already logged in
+        if (localStorage.getItem('loggedIn') === 'true') {
+            window.location.href = 'analyze.html';
+        }
+    </script>
+</body>
+
+</html>
